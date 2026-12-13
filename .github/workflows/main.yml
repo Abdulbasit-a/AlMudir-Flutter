@@ -18,9 +18,36 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Sync Gradle & Upgrade Workmanager
+      - name: Configure Google Maven Mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/mirror.gradle
+          gradle.settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                      repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+          }
+          allprojects {
+              buildscript {
+                  repositories.all { repo ->
+                      if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                          repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+                      }
+                  }
+              }
+              repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                      repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+          }
+          EOF
+      - name: Sync Gradle & Fix Config
         run: |
           if [ -f "AlMudirFlutter/pubspec.yaml" ]; then cd AlMudirFlutter; fi
+          sed -i 's/?android:color\/white/@android:color\/white/g' android/app/src/main/res/values/styles.xml
           sed -i 's/workmanager: \^0.5.2/workmanager: ^0.10.10/' pubspec.yaml
           sed -i 's/isInDebugMode: false//' lib/core/backup/auto_backup_worker.dart
           sed -i '/existingWorkPolicy:/d' lib/core/backup/auto_backup_worker.dart
