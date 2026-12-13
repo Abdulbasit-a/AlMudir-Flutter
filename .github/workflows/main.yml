@@ -18,7 +18,7 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Configure Google Maven Mirror
+      - name: Configure Gradle Mirror & Plugin SDK
         run: |
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/mirror.gradle
@@ -40,6 +40,11 @@ jobs:
               repositories.all { repo ->
                   if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
                       repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+              plugins.withId("com.android.library") {
+                  extensions.configure(com.android.build.gradle.LibraryExtension) {
+                      compileSdkVersion 36
                   }
               }
           }
