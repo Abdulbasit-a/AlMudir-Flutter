@@ -18,6 +18,13 @@ jobs:
         with:
           channel: 'stable'
           cache: true
+      - name: Update Gradle & AGP
+        run: |
+          if [ -f "AlMudirFlutter/pubspec.yaml" ]; then cd AlMudirFlutter; fi
+          mkdir -p android/gradle/wrapper
+          printf "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\nzipStoreBase=GRADLE_USER_HOME\nzipStorePath=wrapper/dists\ndistributionUrl=https\://services.gradle.org/distributions/gradle-8.10.2-all.zip\n" > android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/version "8.2.2"/version "8.7.0"/' android/settings.gradle
+          sed -i 's/version "1.9.22"/version "2.0.20"/' android/settings.gradle
       - name: Build APK
         run: |
           if [ -f "AlMudirFlutter/pubspec.yaml" ]; then cd AlMudirFlutter; fi
