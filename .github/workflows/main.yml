@@ -18,9 +18,12 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Sync Gradle Config with Flutter
+      - name: Sync Gradle & Upgrade Workmanager
         run: |
           if [ -f "AlMudirFlutter/pubspec.yaml" ]; then cd AlMudirFlutter; fi
+          sed -i 's/workmanager: \^0.5.2/workmanager: ^0.10.10/' pubspec.yaml
+          sed -i 's/isInDebugMode: false//' lib/core/backup/auto_backup_worker.dart
+          sed -i '/existingWorkPolicy:/d' lib/core/backup/auto_backup_worker.dart
           flutter create --platforms=android /tmp/flutter_tpl
           rm -rf android/gradle android/settings.gradle* android/build.gradle*
           cp -r /tmp/flutter_tpl/android/gradle android/
