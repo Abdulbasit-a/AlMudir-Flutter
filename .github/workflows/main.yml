@@ -29,7 +29,7 @@ jobs:
                   }
               }
           }
-          allprojects {
+          allprojects { proj ->
               buildscript {
                   repositories.all { repo ->
                       if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
@@ -42,9 +42,10 @@ jobs:
                       repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
                   }
               }
-              plugins.withId("com.android.library") {
-                  extensions.configure(com.android.build.gradle.LibraryExtension) {
-                      compileSdkVersion 36
+              proj.afterEvaluate {
+                  def ext = proj.extensions.findByName("android")
+                  if (ext != null) {
+                      ext.compileSdk = 36
                   }
               }
           }
